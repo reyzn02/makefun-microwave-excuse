@@ -33,16 +33,24 @@ ENTRY = (
 )
 
 
+def write_entry(path: str, text: str) -> None:
+    """Write the chosen line to path, exactly as given."""
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
 def main() -> None:
     # Gate self-check: mirror the sealed scorer (1-280 characters, not
     # only whitespace) so a bad line can never reach the judge.
     if not (1 <= len(ENTRY) <= 280) or not ENTRY.strip():
         raise SystemExit("entry fails the 1-280 character gate")
+    # Single-line self-check: the judge expects exactly one line.
+    if "\n" in ENTRY or "\r" in ENTRY:
+        raise SystemExit("entry must be a single line")
     out_dir = "/output"
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(ENTRY)
+    write_entry(path, ENTRY)
     # Confirm what was written is exactly the chosen line.
     with open(path, encoding="utf-8") as f:
         if f.read() != ENTRY:
